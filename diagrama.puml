@@ -1,0 +1,52 @@
+@startuml Padrão Proxy - Sistema de Login
+
+interface ISistema {
+    + acessarDados(usuario : String) : String
+    + realizarOperacao(usuario : String, operacao : String) : String
+}
+
+class SistemaReal {
+    + acessarDados(usuario : String) : String
+    + realizarOperacao(usuario : String, operacao : String) : String
+}
+
+class SistemaProxy {
+    - sistemaReal : SistemaReal
+    - usuariosCadastrados : Map<String, Usuario>
+    - usuarioLogado : Usuario
+    + cadastrarUsuario(usuario : Usuario) : void
+    + fazerLogin(login : String, senha : String) : boolean
+    + fazerLogout() : void
+    + isLogado() : boolean
+    + acessarDados(dados : String) : String
+    + realizarOperacao(dados : String, operacao : String) : String
+}
+
+class Usuario {
+    - login : String
+    - senha : String
+    - administrador : boolean
+    + Usuario(login : String, senha : String, administrador : boolean)
+    + getLogin() : String
+    + getSenha() : String
+    + isAdministrador() : boolean
+}
+
+class AcessoNegadoException {
+    + AcessoNegadoException(mensagem : String)
+}
+
+ISistema <|.. SistemaReal
+ISistema <|.. SistemaProxy
+
+SistemaProxy o--> SistemaReal
+SistemaProxy o--> Usuario
+
+SistemaProxy ..> AcessoNegadoException : lança
+
+note right of ISistema : Subject — interface\ncomum ao Real\ne ao Proxy
+note right of SistemaReal : RealSubject — lógica\nreal do sistema
+note right of SistemaProxy : Proxy — controla acesso\nao RealSubject via\nautenticação e autorização
+note bottom of Usuario : Modelo do usuário\ncom flag de administrador
+
+@enduml
